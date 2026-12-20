@@ -154,6 +154,11 @@ export interface StrangerInfo {
     readonly group_id?: number, //临时会话群号
     readonly uid?: string,
 }
+/** 用户 NT 协议资料，扩展好友资料字段。 */
+export interface UserProfile extends FriendInfo {
+    readonly birthday: string;
+    readonly isFriend: boolean;
+}
 /** 好友资料 */
 export interface FriendInfo extends StrangerInfo {
     readonly remark: string //好友备注
@@ -1729,6 +1734,10 @@ export class Client extends EventEmitter {
     getStrangerInfo(user_id: number, no_cache?: boolean): Promise<Ret<StrangerInfo>>;
     /** 获取群资料(该方法一般用于刷新群资料缓存，从缓存中获取直接访问 this.gl.get(gid) 即可) */
     getGroupInfo(group_id: number, no_cache?: boolean): Promise<Ret<GroupInfo>>;
+    /** 获取用户详细资料（含昵称、签名、生日及好友状态）。 */
+    getUserProfile(user_id: number): Promise<Ret<UserProfile>>;
+    /** 群通知设置：1 提醒，2 群助手，3 屏蔽，4 接收不提醒。 */
+    getGroupNotificationSettings(): Promise<Ret<Map<number, 1 | 2 | 3 | 4>>>;
 
     /** 互联分享 */
     sendJsonMsg(recv_id: number, json: string, group: boolean, sign: string): Promise<Ret>;
@@ -1804,6 +1813,8 @@ export class Client extends EventEmitter {
     setGroupAdmin(group_id: number, user_id: number, enable?: boolean): Promise<Ret>;
     /** 设置群头衔 */
     setGroupSpecialTitle(group_id: number, user_id: number, special_title?: string, duration?: number): Promise<Ret>;
+    /** 设置/取消群精华，优先使用显式序号，否则从消息 ID 解析。 */
+    setGroupEssence(group_id: number, message_id: string, is_set?: boolean, message_seq?: number, message_random?: number): Promise<Ret>;
     /** 设置群名片 */
     setGroupCard(group_id: number, user_id: number, card?: string): Promise<Ret>;
     /** 踢人(不支持批量) */
